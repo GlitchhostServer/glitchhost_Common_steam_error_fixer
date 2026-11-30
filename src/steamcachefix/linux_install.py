@@ -170,9 +170,6 @@ def offer_install() -> bool:
     """Fragt nach der Installation bzw. aktualisiert eine ältere Installation
     automatisch. Gibt True zurück, wenn installiert und neu gestartet wurde – das
     aktuelle Programm soll dann enden."""
-    from PySide6.QtCore import QSettings
-    from PySide6.QtWidgets import QCheckBox, QMessageBox
-
     from .i18n import tr
 
     if not is_applicable() or running_from_target():
@@ -191,6 +188,10 @@ def offer_install() -> bool:
             QMessageBox.critical(None, tr("linux.title"), tr("linux.failed", msg=e))
             return False
         return True
+
+    # Qt-Widgets erst hier laden: der Auto-Update-Pfad oben braucht sie nicht
+    from PySide6.QtCore import QSettings
+    from PySide6.QtWidgets import QCheckBox, QMessageBox
 
     settings = QSettings("SteamCacheFix", "SteamCacheFix")
     if str(settings.value(SETTINGS_KEY, "false")).lower() == "true":
