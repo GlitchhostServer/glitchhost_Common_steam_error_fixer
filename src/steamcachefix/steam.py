@@ -360,7 +360,7 @@ def reset_manifest(game: Game, progress=lambda msg: None) -> Path:
 # ---------------------------------------------------------------- Caches
 @dataclass
 class CacheTarget:
-    category: str  # "steam", "game", "gpu"
+    category: str  # "steam", "game", "gpu", "vulkan"
     path: Path
     size: int = 0
 
@@ -375,7 +375,6 @@ def _gpu_cache_dirs() -> list[Path]:
             local / "AMD" / "DxCache",
             local / "AMD" / "DxcCache",
             local / "AMD" / "GLCache",
-            local / "AMD" / "VkCache",
             local / "D3DSCache",
             local / "Intel" / "ShaderCache",
         ]
@@ -384,19 +383,31 @@ def _gpu_cache_dirs() -> list[Path]:
     dirs = [
         cache / "mesa_shader_cache",
         cache / "mesa_shader_cache_db",
-        cache / "radv_builtin_shaders",
         cache / "nvidia" / "GLCache",
         cache / "nvidia" / "DXCache",
         cache / "AMD" / "DxCache",
         cache / "AMD" / "GLCache",
         home / ".nv" / "GLCache",
     ]
-    dirs += list(cache.glob("radv_builtin_shaders*"))
     # Flatpak-Steam hat eigene Cache-Verzeichnisse
     flat = home / ".var/app/com.valvesoftware.Steam/cache"
     dirs += [flat / "mesa_shader_cache", flat / "mesa_shader_cache_db", flat / "nvidia" / "GLCache"]
     return list(dict.fromkeys(dirs))
 
+
+def _vulkan_cache_dirs() -> list[Path]:
+    """Treiberseitige Vulkan-Caches (AMD VkCache/AMDVLK, RADV-Builtin-Shader).
+    Der Vulkan-Cache von Mesa und NVIDIA liegt in den Grafikkarten-Ordnern, der
+    von Proton (DXVK, VKD3D, Fossilize) im Shader-Cache des Spiels."""
+    if sys.platform == "win32":
+        local = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
+        return [local / "AMD" / "VkCache", local / "Temp" / "NVIDIA Corporation" / "NV_Cache"]
+    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+    flat = Path.home() / ".var/app/com.valvesoftware.Steam/cache"
+    dirs = [cache / "AMD" / "VkCache", flat / "AMD" / "VkCache"]
+    for base in (cache, flat):
+        dirs += list(base.glob("radv_builtin_shaders*")) if base.is_dir() else []
+    return list(dict.fromkeys(dirs))
 
 def _steam_cache_dirs() -> list[Path]:
     dirs: list[Path] = []
@@ -419,6 +430,7 @@ def cache_targets(game: Game) -> list[CacheTarget]:
         # Steams eigener Shader-Cache des Spiels (enthält auch Proton/DXVK-Caches)
         targets.append(CacheTarget("game", game.library / "steamapps" / "shadercache" / str(game.appid)))
     targets += [CacheTarget("gpu", p) for p in _gpu_cache_dirs()]
+    targets += [CacheTarget("vulkan", p) for p in _vulkan_cache_dirs()]
     result = []
     for t in targets:
         if t.path.is_dir():

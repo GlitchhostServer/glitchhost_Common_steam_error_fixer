@@ -30,7 +30,7 @@ _T: dict[str, dict[str, str]] = {
         "dlg.caches.none": "Keine Caches gefunden.",
         "dlg.caches.body": "Steam wird beendet, folgende Caches geleert und Steam neu "
                            "gestartet:\n\n{lines}\n\nGesamt: {total}\n"
-                           "Hinweis: Grafikkarten-Caches gelten für alle Spiele; sie werden "
+                           "Hinweis: Grafikkarten- und Vulkan-Caches gelten für alle Spiele; sie werden "
                            "beim nächsten Start neu aufgebaut (kurzzeitig mehr Ruckler)."
                            "\n\nFortfahren?",
         "done.manifest": "Fertig. Manifest-Sicherung: {backup}",
@@ -46,7 +46,7 @@ _T: dict[str, dict[str, str]] = {
         "prog.starting_steam": "Starte Steam …",
         "err.no_manifest": "Spiel hat kein Manifest",
         "err.steam_timeout": "Steam ließ sich nicht beenden",
-        "cat.steam": "Steam", "cat.game": "Spiel", "cat.gpu": "Grafikkarte",
+        "cat.steam": "Steam", "cat.game": "Spiel", "cat.gpu": "Grafikkarte/Vulkan", "cat.vulkan": "Vulkan",
         "filter.all_libraries": "Alle Libraries",
         "menu.move": "Verschieben nach",
         "ui.cleanup": "Library-Duplikate bereinigen",
@@ -127,7 +127,7 @@ _T: dict[str, dict[str, str]] = {
         "dlg.caches.none": "No caches found.",
         "dlg.caches.body": "Steam will be closed, the following caches cleared and Steam "
                            "restarted:\n\n{lines}\n\nTotal: {total}\n"
-                           "Note: GPU caches apply to all games; they are rebuilt on the "
+                           "Note: GPU and Vulkan caches apply to all games; they are rebuilt on the "
                            "next launch (slightly more stutter for a while).\n\nContinue?",
         "done.manifest": "Done. Manifest backup: {backup}",
         "done.caches": "Done. {size} of caches deleted.",
@@ -142,7 +142,7 @@ _T: dict[str, dict[str, str]] = {
         "prog.starting_steam": "Starting Steam …",
         "err.no_manifest": "Game has no manifest",
         "err.steam_timeout": "Steam could not be closed",
-        "cat.steam": "Steam", "cat.game": "Game", "cat.gpu": "GPU",
+        "cat.steam": "Steam", "cat.game": "Game", "cat.gpu": "GPU/Vulkan", "cat.vulkan": "Vulkan",
         "filter.all_libraries": "All libraries",
         "menu.move": "Move to",
         "ui.cleanup": "Cleanup library duplicates",

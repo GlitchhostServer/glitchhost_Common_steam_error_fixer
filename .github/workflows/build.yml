@@ -114,8 +114,11 @@ jobs:
           if [ "${{ matrix.label }}" = "Windows" ]; then
             cp "dist/$BIN.exe" "out/$BIN.exe"
           else
+            # Dateiendung .bin: Namen, die auf ".<Ziffer>" enden (z. B. ...-0.1.2), hält das
+            # System sonst für eine Man-Page und öffnet die Datei als Text.
+            mv "dist/$BIN" "dist/$BIN.bin"
             # tar.gz, damit das Ausführbar-Bit erhalten bleibt
-            tar -czf "out/$BIN.tar.gz" -C dist "$BIN"
+            tar -czf "out/$BIN.tar.gz" -C dist "$BIN.bin"
           fi
           ls -lh out
 
